@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Quest: The Digital Frontier</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #game-container {
+            max-width: 700px;
+            width: 100%;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--bg);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .question-box h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: #eff6ff;
+            border-color: var(--primary);
+        }
+
+        .correct {
+            background-color: var(--success) !important;
+            color: white;
+        }
+
+        .wrong {
+            background-color: var(--error) !important;
+            color: white;
+        }
+
+        #next-btn, #restart-btn {
+            margin-top: 20px;
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            text-align: center;
+            display: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="header">
+        <h1>Master Quest</h1>
+        <p id="realm-name">Realm: Loading...</p>
+    </div>
+
+    <div id="game-ui">
+        <div class="stats">
+            <span>Question: <span id="q-num">1</span>/45</span>
+            <span>Score: <span id="score">0</span></span>
+        </div>
+
+        <div class="question-box">
+            <h2 id="question-text">Loading question...</h2>
+            <div id="options-container" class="options"></div>
+        </div>
+
+        <button id="next-btn">Next Challenge</button>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Quest Complete!</h2>
+        <p id="final-score"></p>
+        <button id="restart-btn" style="display: block;">Restart Quest</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // WEB DESIGN (1-10)
+        { q: "What is the formal definition of a web page?", a: ["A physical folder containing printed documents", "A software application used exclusively for offline data entry", "A document or resource of information suitable for the World Wide Web accessed via a browser", "A private network used only by internal employees of a company"], c: 2, r: "Web Design" },
+        { q: "What is considered the first step in planning a website?", a: ["Defining the purpose or goal of the website", "Writing the source code for the home page", "Choosing the color scheme and fonts", "Purchasing the domain name and hosting"], c: 0, r: "Web Design" },
+        { q: "Why is it important to know the client during the web design process?", a: ["To determine the lowest possible price for the project", "To ensure the design aligns with the client's brand, audience, and objectives", "To find out how many computers the client owns", "To help the client choose a new office location"], c: 1, r: "Web Design" },
+        { q: "How do spelling and grammar errors affect a website's professional image?", a: ["They make the site load faster on mobile devices", "They improve the site's search engine ranking", "They damage credibility and make the business appear untrustworthy", "They have no impact on user perception"], c: 2, r: "Web Design" },
+        { q: "Which of the following is an example of a professional government portal?", a: ["Apple.com", "Gov.uk", "Amazon.com", "Facebook.com"], c: 1, r: "Web Design" },
+        { q: "In website evaluation, what does the 'Currency' criterion refer to?", a: ["The total cost of building the website", "The type of money accepted on the site", "The speed of the site's animations", "Whether the information is up to date"], c: 3, r: "Web Design" },
+        { q: "What does 'Authority' mean when evaluating a website?", a: ["The number of images on the site", "The legal power the website has over its users", "Checking who the author or organization behind the content is", "The thickness of the site's borders"], c: 2, r: "Web Design" },
+        { q: "Which of these is a significant advantage of using web pages for information?", a: ["They are immune to hacking", "They do not require an internet connection", "They guarantee 100% accuracy of information", "Global reach and low cost of distribution"], c: 3, r: "Web Design" },
+        { q: "Which of the following is a disadvantage of the World Wide Web?", a: ["Security risks such as hacking", "24/7 accessibility", "Ease of communication", "Availability of educational resources"], c: 0, r: "Web Design" },
+        { q: "What is the main role of a product page on an e-commerce site?", a: ["To hide the price of items from the public", "To prevent users from seeing other products", "To act as a physical store for customers", "To provide 24/7 accessibility for purchasing and information"], c: 3, r: "Web Design" },
+        
+        // DATA COMMUNICATION (11-20)
+        { q: "How is data communication defined?", a: ["The physical storage of files on a hard drive", "Buying and selling goods over the internet", "The process of printing documents from a computer", "The exchange of data between two nodes via a transmission medium"], c: 3, r: "Data Communication" },
+        { q: "In a data communication system, what is the 'Sender'?", a: ["The physical cable connecting two devices", "The rules that govern data transmission", "The person who receives the final email", "The device that generates and sends the message"], c: 3, r: "Data Communication" },
+        { q: "Which component serves as the physical path for a message?", a: ["Protocol", "Receiver", "Medium", "Modem"], c: 2, r: "Data Communication" },
+        { q: "Which transmission mode allows communication in only one direction?", a: ["Half-Duplex", "Full-Duplex", "Simplex", "Multi-Duplex"], c: 2, r: "Data Communication" },
+        { q: "A walkie-talkie, where only one person can talk at a time, is an example of:", a: ["Half-Duplex", "Simplex", "Full-Duplex", "Non-Duplex"], c: 0, r: "Data Communication" },
+        { q: "Which mode supports simultaneous two-way communication?", a: ["Simplex", "Half-Duplex", "Full-Duplex", "Semi-Duplex"], c: 2, r: "Data Communication" },
+        { q: "What does the 'MO' in Modem stand for?", a: ["Mode", "Modulation", "Mobile", "Monochrome"], c: 1, r: "Data Communication" },
+        { q: "What is the process of converting analog signals back into digital data?", a: ["Modulation", "Demodulation", "Encryption", "Compression"], c: 1, r: "Data Communication" },
+        { q: "Why do computers need modems to communicate over traditional phone lines?", a: ["Phone lines only understand digital signals", "To increase the physical weight of the computer", "To convert digital computer signals into analog signals for the line", "To prevent the computer from overheating"], c: 2, r: "Data Communication" },
+        { q: "In data communication, what is a 'Node'?", a: ["A type of virus", "A physical connection point or device in a network", "The speed of the internet connection", "A specific type of fiber optic cable"], c: 1, r: "Data Communication" },
+
+        // COMPUTING APPLICATIONS (21-45)
+        { q: "What is the primary function of the CPU?", a: ["To display images on the screen", "To fetch, decode, and execute instructions", "To provide permanent storage for files", "To scan physical documents into the computer"], c: 1, r: "Computing Apps" },
+        { q: "Which of the following is an example of an input device?", a: ["Monitor", "Printer", "Speaker", "Keyboard"], c: 3, r: "Computing Apps" },
+        { q: "Which device is used to produce a hard copy of digital data?", a: ["Scanner", "Mouse", "Printer", "Microphone"], c: 2, r: "Computing Apps" },
+        { q: "What is an application software?", a: ["The physical circuit board of the computer", "The internal cooling system of a server", "A program designed to perform a specific task for the user", "A cable used to connect a mouse"], c: 2, r: "Computing Apps" },
+        { q: "Which of these is a 'general-purpose' software?", a: ["An X-ray imaging tool for hospitals", "Air traffic control software", "Microsoft Word", "A customized bank ledger system"], c: 2, r: "Computing Apps" },
+        { q: "What defines 'specialized' software?", a: ["It can be used for any task by anyone", "It does not require a CPU to run", "It is always free to download", "It is built for a specific industry or highly specific task"], c: 3, r: "Computing Apps" },
+        { q: "What is the primary benefit of a Server in a business environment?", a: ["It makes the office look more modern", "It replaces the need for a CPU in individual workstations", "It centralizes data for better collaboration and access", "It acts as a high-speed printer for all staff"], c: 2, r: "Computing Apps" },
+        { q: "How does a high-speed scanner benefit a business?", a: ["It prints documents faster than a standard printer", "It executes software instructions like a CPU", "It provides a direct connection to the internet", "It digitizes paper records to save physical space and time"], c: 3, r: "Computing Apps" },
+        { q: "The CPU is often referred to as the ________ of the computer.", a: ["Heart", "Brain", "Lungs", "Memory"], c: 1, r: "Computing Apps" },
+        { q: "Which of the following is an output device?", a: ["Touchscreen (as a display)", "Scanner", "Webcam", "Joystick"], c: 0, r: "Computing Apps" },
+        { q: "What is the 'Internet'?", a: ["A private network owned by a single company", "A software used to create web pages", "A global network of networks connecting millions of devices", "A type of cable used for high-speed data transfer"], c: 2, r: "Computing Apps" },
+        { q: "How does an Extranet differ from an Intranet?", a: ["An Extranet is slower than an Intranet", "An Intranet is accessible by anyone in the world", "An Extranet allows limited access to authorized outsiders", "There is no difference between the two"], c: 2, r: "Computing Apps" },
+        { q: "What is an 'Intranet'?", a: ["A hardware device used to boost Wi-Fi signals", "A network used to connect different planets", "The same thing as the World Wide Web", "A network strictly for internal members of an organization"], c: 3, r: "Computing Apps" },
+        { q: "Which of the following is a benefit of the internet in education?", a: ["Access to online courses (e-learning) and digital libraries", "Elimination of all physical schools", "Automatic passing of all exams", "Reducing the need for students to think"], c: 0, r: "Computing Apps" },
+        { q: "Which of these is a common risk associated with using the internet?", a: ["Over-hydration", "Faster hardware aging", "Increased physical strength", "Identity Theft"], c: 3, r: "Computing Apps" },
+        { q: "What is the purpose of a Firewall?", a: ["To cool down the computer's motherboard", "To speed up the printing process", "To prevent unauthorized access to or from a private network", "To physically protect the computer from fire"], c: 2, r: "Computing Apps" },
+        { q: "What should a user do to protect against viruses from emails?", a: ["Be cautious of suspicious links and use antivirus software", "Click every link to see if it works", "Reply to every spam email with personal details", "Turn off the computer immediately if an email arrives"], c: 0, r: "Computing Apps" },
+        { q: "Massive digital libraries are an example of the internet's impact on:", a: ["Manufacturing", "Agriculture", "Education and Research", "Physical Construction"], c: 2, r: "Computing Apps" },
+        { q: "E-learning refers to:", a: ["Learning through electronic media and the internet", "Learning how to build a computer", "Sending physical books through the mail", "A type of software for fixing monitors"], c: 0, r: "Computing Apps" },
+        { q: "Who would typically be an 'authorized outsider' for an Extranet?", a: ["A business partner or trusted supplier", "A random person browsing the web", "A competitor trying to steal data", "An internal employee only"], c: 0, r: "Computing Apps" },
+        { q: "What hardware is essential for a small office to connect multiple devices to the internet?", a: ["A high-speed scanner", "A digital camera", "A Router", "A Plotter"], c: 2, r: "Computing Apps" },
+        { q: "In computing, what is the difference between Multitasking and Multiprogramming?", a: ["Multitasking is for hardware, Multiprogramming is for software", "Multitasking allows switching between tasks; Multiprogramming keeps multiple programs in memory", "They are exactly the same thing", "Multiprogramming is only used by the CPU's cooling fan"], c: 1, r: "Computing Apps" },
+        { q: "Which type of software would a hospital use to track patient vitals in real-time?", a: ["Database Software", "Scheduling Software", "Spreadsheet Software", "Monitoring Software"], c: 3, r: "Computing Apps" },
+        { q: "How can businesses collaborate remotely across different countries?", a: ["By sending physical letters via ship", "By having employees travel every day", "Using video conferencing (Zoom) and shared cloud documents (OneDrive)", "Using simplex radio communication only"], c: 2, r: "Computing Apps" },
+        { q: "What is a Learning Management Software (LMS) like Google Classroom used for?", a: ["To repair broken laptop screens", "To browse social media during class", "To organize assignments and facilitate school communication", "To increase the speed of the school's electricity"], c: 2, r: "Computing Apps" }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const nextBtn = document.getElementById('next-btn');
+    const qNumDisplay = document.getElementById('q-num');
+    const scoreDisplay = document.getElementById('score');
+    const realmDisplay = document.getElementById('realm-name');
+    const resultScreen = document.getElementById('result-screen');
+    const gameUI = document.getElementById('game-ui');
+
+    function loadQuestion() {
+        answered = false;
+        const data = quizData[currentQuestion];
+        realmDisplay.innerText = "Realm: " + data.r;
+        questionText.innerText = data.q;
+        qNumDisplay.innerText = currentQuestion + 1;
+        optionsContainer.innerHTML = '';
+        nextBtn.style.display = 'none';
+
+        data.a.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(index, btn) {
+        if (answered) return;
+        answered = true;
+        const correct = quizData[currentQuestion].c;
+
+        if (index === correct) {
+            score++;
+            btn.classList.add('correct');
+        } else {
+            btn.classList.add('wrong');
+            optionsContainer.children[correct].classList.add('correct');
+        }
+
+        scoreDisplay.innerText = score;
+        nextBtn.style.display = 'block';
+        if (currentQuestion === quizData.length - 1) {
+            nextBtn.innerText = "Finish Quest";
+        }
+    }
+
+    nextBtn.onclick = () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    };
+
+    function showResults() {
+        gameUI.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+        document.getElementById('final-score').innerText = `You earned ${score} out of 45 Data Fragments!`;
+    }
+
+    document.getElementById('restart-btn').onclick = () => location.reload();
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
